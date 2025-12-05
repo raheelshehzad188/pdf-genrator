@@ -4,7 +4,21 @@ const path = require("path");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Enable CORS for all routes
+app.use((req, res, next) => {
+    res.header('Access-Control-Allow-Origin', '*');
+    res.header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.header('Access-Control-Allow-Headers', 'Content-Type');
+    if (req.method === 'OPTIONS') {
+        return res.sendStatus(200);
+    }
+    next();
+});
+
 app.use(express.json());
+
+// Serve static files (for test.html)
+app.use(express.static(__dirname));
 
 // Health check endpoint
 app.get("/", (req, res) => {
@@ -15,6 +29,26 @@ app.get("/", (req, res) => {
             generate: "POST /generate-pdf",
             health: "GET /"
         }
+    });
+});
+
+// Handle GET request to /generate-pdf (show helpful message)
+app.get("/generate-pdf", (req, res) => {
+    res.json({
+        error: "This endpoint requires POST method",
+        message: "Use POST request to generate PDF",
+        example: {
+            method: "POST",
+            url: "http://localhost:3000/generate-pdf",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: {
+                url: "https://example.com",
+                outputFile: "output.pdf"
+            }
+        },
+        testPage: "http://localhost:3000/test.html"
     });
 });
 
